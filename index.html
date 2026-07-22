@@ -312,16 +312,27 @@
       margin-top: 0.3rem;
     }
 
-    /* ===== CTA Button ===== */
-    .cta-wrapper {
-      position: relative;
-      z-index: 10;
+    /* ===== CTA Button (Sticky) ===== */
+    .cta-sticky-wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, rgba(10, 14, 39, 0) 0%, rgba(10, 14, 39, 0.97) 30%);
+      padding: 0.8rem 1.5rem 1.2rem;
       text-align: center;
-      padding: 0.5rem 1.5rem 2rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .cta-sticky-wrapper .cta-btn {
+      pointer-events: auto;
     }
     .cta-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.75rem;
       font-family: 'Inter', sans-serif;
       font-size: clamp(1.1rem, 2.5vw, 1.4rem);
@@ -339,6 +350,8 @@
       box-shadow: 0 4px 25px rgba(255, 215, 0, 0.35);
       animation: ctaPulse 2.5s ease-in-out infinite;
       overflow: hidden;
+      max-width: 400px;
+      width: 100%;
     }
     .cta-btn::before {
       content: '';
@@ -371,60 +384,9 @@
       50% { box-shadow: 0 4px 45px rgba(255, 215, 0, 0.6); }
     }
 
-    /* ===== Sticky CTA Bottom Bar ===== */
-    .sticky-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 100;
-      background: linear-gradient(180deg, rgba(10, 14, 39, 0) 0%, rgba(10, 14, 39, 0.97) 35%);
-      padding: 1rem 1.5rem 1.2rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      pointer-events: none;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-    }
-    .sticky-bar.show {
-      pointer-events: auto;
-    }
-    .sticky-bar .sticky-text {
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.7);
-      font-weight: 500;
-      display: none;
-    }
-    .sticky-bar .sticky-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-family: 'Inter', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 700;
-      padding: 0.75rem 1.8rem;
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
-      background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%);
-      color: #1a1a2e;
-      text-decoration: none;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
-      pointer-events: auto;
-      white-space: nowrap;
-    }
-    .sticky-bar .sticky-cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 30px rgba(255, 215, 0, 0.5);
-    }
-
-    @media (min-width: 640px) {
-      .sticky-bar .sticky-text { display: block; }
-      .sticky-bar { gap: 1.5rem; }
+    /* Spacer so content isn't hidden behind sticky button */
+    .sticky-spacer {
+      height: 90px;
     }
 
     /* ===== Trust Badges ===== */
@@ -433,7 +395,6 @@
       z-index: 10;
       text-align: center;
       padding: 1rem 1.5rem 1.5rem;
-      padding-bottom: 80px; /* room for sticky bar */
     }
     .trust-badges {
       display: inline-flex;
@@ -595,13 +556,8 @@
     </div>
   </section>
 
-  <!-- ===== CTA ===== -->
-  <div class="cta-wrapper reveal">
-    <a href="#" class="cta-btn" onclick="alert('🎉 Congratulations! You have been entered into the SuperSweepstakes for a chance to win $500,000! Good luck! 🍀'); return false;">
-      <span class="cta-icon">💵</span>
-      <span>Enter Now</span>
-    </a>
-  </div>
+  <!-- ===== Spacer for sticky CTA ===== -->
+  <div class="sticky-spacer"></div>
 
   <!-- ===== Trust Badges ===== -->
   <section class="trust-section reveal">
@@ -616,11 +572,11 @@
     Independent promotional page. Eligibility and availability may vary.
   </footer>
 
-  <!-- ===== Sticky CTA Bar ===== -->
-  <div class="sticky-bar" id="stickyBar">
-    <span class="sticky-text">⏰ Limited time — don't miss out!</span>
-    <a href="#" class="sticky-cta" onclick="alert('🎉 Congratulations! You have been entered into the SuperSweepstakes for a chance to win $500,000! Good luck! 🍀'); return false;">
-      💵 Enter Now
+  <!-- ===== Sticky CTA Button ===== -->
+  <div class="cta-sticky-wrapper">
+    <a href="#" class="cta-btn" onclick="alert('🎉 Congratulations! You have been entered into the SuperSweepstakes for a chance to win $500,000! Good luck! 🍀'); return false;">
+      <span class="cta-icon">💵</span>
+      <span>Enter Now</span>
     </a>
   </div>
 
@@ -689,12 +645,9 @@
       }
     })();
 
-    // ===== Scroll Reveal + Sticky Bar =====
+    // ===== Scroll Reveal =====
     (function() {
       const reveals = document.querySelectorAll('.reveal');
-      const stickyBar = document.getElementById('stickyBar');
-      let stickyVisible = false;
-
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
@@ -702,30 +655,7 @@
           }
         });
       }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
-
       reveals.forEach(el => observer.observe(el));
-
-      // Show sticky bar on scroll past hero
-      let heroTriggered = false;
-      window.addEventListener('scroll', () => {
-        const scrollY = window.scrollY || window.pageYOffset;
-        if (scrollY > 350 && !heroTriggered) {
-          heroTriggered = true;
-          stickyBar.classList.add('show');
-          stickyBar.style.transform = 'translateY(0)';
-          stickyBar.style.opacity = '1';
-        } else if (scrollY <= 350 && heroTriggered) {
-          heroTriggered = false;
-          stickyBar.classList.remove('show');
-          stickyBar.style.transform = 'translateY(20px)';
-          stickyBar.style.opacity = '0';
-        }
-      });
-
-      // Initial state
-      stickyBar.style.transform = 'translateY(20px)';
-      stickyBar.style.opacity = '0';
-      stickyBar.style.transition = 'transform 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.4s ease';
     })();
   </script>
 </body>
